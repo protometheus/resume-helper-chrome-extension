@@ -46,7 +46,7 @@ jobs:
         if: always()
         shell: bash
         run: |
-          node scripts/ci/summarize-tests.js test-output.txt "${{ steps.tests.outputs.exit_code }}" "Node $(node --version)" > summary.md
+          node scripts/ci/summarize-tests.cjs test-output.txt "${{ steps.tests.outputs.exit_code }}" "Node $(node --version)" > summary.md
           cat summary.md >> "$GITHUB_STEP_SUMMARY"
 
       - name: Upload summary

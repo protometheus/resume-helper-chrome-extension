@@ -1,0 +1,31 @@
+{
+  "manifest_version": 3,
+  "name": "Job Board Resume Review",
+  "version": "0.1.0",
+  "description": "Reviews a resume in Google Docs with the local job-board backend and applies the edits you accept.",
+  "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEA452TrE+rwGrR6ZstGiJsxvCSTirX3iEw6pIadnWAfA0C6u4b81Gks0iJCaLWmisk1W/Upv55U8abxJNavWknvoZgESGsMiBjeMuBltxT5Z8K0nU5PSH7cLIv1DrJZW52gL9CclqdeXgbxbMDPvMHXBuJKgIsqVC7wub2LMW3xUZVPxZagTIXJXS+N7VHSq4zQGCX+l+zVcBJ+83Bm+1VieYTeJuHkaRJw5jmUszx5P7655TIOVsa2lDWLTHZAngg3mjl2jzQKV2IZRAUfJ/6pcX7HNZ7w+M8yeKkNxh0vd/UPddTljFXouPY1OLEtDcNv66MAJC3cOagi4aMEKEKcwIDAQAB",
+  "minimum_chrome_version": "116",
+  "permissions": ["identity", "identity.email", "sidePanel", "storage"],
+  "host_permissions": [
+    "https://docs.google.com/document/*",
+    "https://docs.googleapis.com/*",
+    "http://127.0.0.1:8080/*"
+  ],
+  "oauth2": {
+    "client_id": "499557221166-u37maus7ssthf8lh7psd3k8m9rg448oo.apps.googleusercontent.com",
+    "scopes": ["https://www.googleapis.com/auth/documents"]
+  },
+  "background": { "service_worker": "src/background.js", "type": "module" },
+  "action": { "default_title": "Resume review" },
+  "side_panel": { "default_path": "src/sidepanel/panel.html" },
+  "content_scripts": [
+    {
+      "matches": ["https://docs.google.com/document/d/*"],
+      "js": ["src/content.js"],
+      "run_at": "document_idle"
+    }
+  ],
+  "web_accessible_resources": [
+    { "resources": ["src/*.js"], "matches": ["https://docs.google.com/*"] }
+  ]
+}

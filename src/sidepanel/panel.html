@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Resume review</title>
+  <link rel="stylesheet" href="panel.css">
+</head>
+<body>
+  <header>
+    <span id="account"></span>
+    <button id="auth" type="button">Sign in</button>
+  </header>
+  <p id="status" role="status"></p>
+  <section id="controls" hidden>
+    <label>Target role <input id="role" maxlength="100" placeholder="e.g. Backend engineer"></label>
+    <button id="rescan" type="button">Rescan</button>
+    <span id="summary"></span>
+  </section>
+  <section id="card" hidden></section>
+  <pre id="resume"></pre>
+  <script type="module" src="panel.js"></script>
+</body>
+</html>

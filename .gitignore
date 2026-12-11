@@ -1,0 +1,13 @@
+node_modules/
+
+# Never commit signing keys or secrets
+*.pem
+.env
+.env.*
+
+# Logs / OS / editor
+*.log
+npm-debug.log*
+.DS_Store
+.vscode/
+.idea/

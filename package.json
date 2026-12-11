@@ -1,0 +1,15 @@
+{
+  "name": "job-board-chrome-extension",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Chrome extension (Manifest V3) that reviews a resume in Google Docs and applies suggested edits.",
+  "type": "module",
+  "engines": {
+    "node": "24.x"
+  },
+  "scripts": {
+    "test": "node --test --test-reporter=dot \"test/**/*.test.js\"",
+    "test:verbose": "node --test --test-reporter=spec \"test/**/*.test.js\"",
+    "doctor": "node scripts/doctor.js"
+  }
+}

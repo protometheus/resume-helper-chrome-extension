@@ -1,0 +1,12 @@
+body { font: 14px/1.5 system-ui, sans-serif; margin: 0; padding: 12px; color: #202124; }
+header { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 8px; }
+#status { color: #b3261e; margin: 4px 0; }
+#status.info { color: #5f6368; }
+#controls { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 8px; }
+#card { border: 1px solid #dadce0; border-radius: 8px; padding: 10px; margin-bottom: 8px; position: sticky; top: 0; background: #fff; }
+#card h2 { font-size: 15px; margin: 0 0 4px; }
+#card .change { font-family: ui-monospace, monospace; background: #f1f3f4; padding: 6px; border-radius: 4px; white-space: pre-wrap; }
+#card .actions { display: flex; gap: 8px; margin-top: 8px; }
+#resume { white-space: pre-wrap; word-wrap: break-word; font: 13px/1.5 ui-monospace, monospace; }
+.flag { text-decoration: underline wavy #d93025; cursor: pointer; }
+.flag.active { background: #fce8e6; }

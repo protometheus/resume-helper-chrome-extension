@@ -52,11 +52,20 @@ function cardHandler(run) {
   };
 }
 
+// Shows how long a review has run, since a local model can take a couple of minutes. Returns a stop function.
+function showElapsed() {
+  const started = Date.now();
+  const tick = () => setStatus(`Reviewing… ${Math.round((Date.now() - started) / 1000)}s. A local model can take a couple of minutes.`, true);
+  tick();
+  const timer = setInterval(tick, 1000);
+  return () => clearInterval(timer);
+}
+
 async function onScan() {
   const docId = await activeDocId();
   if (!docId) return setStatus('Open a Google Doc to review it.', true);
   $('scan').disabled = true;
-  setStatus('Scanning…', true);
+  const stopElapsed = showElapsed();
   try {
     await auth.getToken({ interactive: true });
     const scanner = createScanner({ docId, docs, drive, store, review: (payload) => send({ type: 'review', payload }) });
@@ -67,6 +76,7 @@ async function onScan() {
   } catch (err) {
     setStatus(err.message);
   } finally {
+    stopElapsed();
     $('scan').disabled = false;
     await refreshAccount();
   }

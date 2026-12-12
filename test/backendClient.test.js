@@ -28,3 +28,10 @@ test('error statuses map to clear messages', async () => {
   await assert.rejects(review({ text: 'x' }, async () => jsonResponse(403, {})), /origin/);
   await assert.rejects(review({ text: 'x' }, async () => jsonResponse(500, {})), /\(500\)/);
 });
+
+test('a slow backend gets a timeout message, with a deadline signal on the request', async () => {
+  let signal;
+  const slow = async (url, init) => { signal = init.signal; throw new DOMException('timed out', 'TimeoutError'); };
+  await assert.rejects(review({ text: 'x' }, slow), /took too long/);
+  assert.ok(signal instanceof AbortSignal);
+});

@@ -27,3 +27,10 @@ export async function createComment(docId, { content, quotedFileContent }, fetch
   const created = await googleJson(`${BASE}/${encodeURIComponent(docId)}/comments?fields=id`, init, fetchFn);
   return created.id;
 }
+
+// Resolving a comment is a reply with the resolve action; Docs then hides it as done.
+export async function resolveComment(docId, commentId, fetchFn = fetch) {
+  const init = { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action: 'resolve' }) };
+  const url = `${BASE}/${encodeURIComponent(docId)}/comments/${encodeURIComponent(commentId)}/replies?fields=id`;
+  await googleJson(url, init, fetchFn);
+}

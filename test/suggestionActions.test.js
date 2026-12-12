@@ -11,21 +11,24 @@ function setup() {
   installChrome();
   const log = [];
   const docs = { getDocument: async () => DOC, batchUpdate: async (_id, requests) => log.push(['batch', requests.length]) };
-  const drive = { resolveComment: async (_id, commentId) => log.push(['resolve', commentId]) };
+  const drive = {
+    resolveComment: async (_id, commentId) => log.push(['resolve', commentId]),
+    deleteComment: async (_id, commentId) => log.push(['delete', commentId]),
+  };
   return { log, actions: createActions({ docId: 'd1', docs, drive, store }) };
 }
 
-test('apply edits the doc, then dismisses the suggestion and resolves its comment', async () => {
+test('apply edits the doc, then dismisses the suggestion and deletes its comment', async () => {
   const { actions, log } = setup();
   await actions.apply(item);
-  assert.deepEqual(log, [['batch', 2], ['resolve', 'c1']]);
+  assert.deepEqual(log, [['batch', 2], ['delete', 'c1']]);
   assert.deepEqual(await store.getDismissed('d1'), ['s1']);
 });
 
-test('a failed comment resolve after the edit is not an error, so a retry cannot double-apply', async () => {
+test('a failed comment delete after the edit is not an error, so a retry cannot double-apply', async () => {
   installChrome();
   const docs = { getDocument: async () => DOC, batchUpdate: async () => {} };
-  const drive = { resolveComment: async () => { throw new Error('Google request failed (500).'); } };
+  const drive = { deleteComment: async () => { throw new Error('Google request failed (500).'); } };
   await createActions({ docId: 'd1', docs, drive, store }).apply(item);
   assert.deepEqual(await store.getDismissed('d1'), ['s1']);
 });

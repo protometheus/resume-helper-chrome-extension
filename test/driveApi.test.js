@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { installChrome, jsonResponse } from './fakeChrome.js';
-import { createComment, listComments } from '../src/driveApi.js';
+import { createComment, listComments, resolveComment } from '../src/driveApi.js';
 
 test('listComments follows nextPageToken and asks for deleted comments', async () => {
   installChrome({ tokens: ['t', 't'] });
@@ -48,4 +48,17 @@ test('a 403 gives a generic message to sign in again', async () => {
     status: 403,
     message: /sign out and sign in again/,
   });
+});
+
+test('resolveComment replies with the resolve action', async () => {
+  installChrome({ tokens: ['t'] });
+  let sent;
+  const fetchFn = async (url, init) => {
+    sent = { url, init };
+    return jsonResponse(200, { id: 'r1' });
+  };
+  await resolveComment('d1', 'c9', fetchFn);
+  assert.equal(new URL(sent.url).pathname, '/drive/v3/files/d1/comments/c9/replies');
+  assert.equal(sent.init.method, 'POST');
+  assert.deepEqual(JSON.parse(sent.init.body), { action: 'resolve' });
 });

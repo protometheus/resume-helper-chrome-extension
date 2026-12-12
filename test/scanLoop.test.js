@@ -45,7 +45,9 @@ function setup() {
 
 test('the first scan posts one comment per suggestion', async () => {
   const { scanner, drive } = setup();
-  assert.deepEqual(await scanner.scan(), { added: 1, alreadyOpen: 0, score: 80 });
+  const result = await scanner.scan();
+  assert.equal(result.score, 80);
+  assert.deepEqual(result.items.map((i) => [i.suggestion.id, i.commentId]), [['weak-1', 'c1']]);
   assert.equal(drive.comments.length, 1);
   assert.match(drive.comments[0].content, /replace “Responsible for” with “Led”/);
 });
@@ -53,15 +55,35 @@ test('the first scan posts one comment per suggestion', async () => {
 test('a rescan does not post a comment that is still open', async () => {
   const { scanner, drive } = setup();
   await scanner.scan();
-  assert.deepEqual(await scanner.scan(), { added: 0, alreadyOpen: 1, score: 80 });
+  const result = await scanner.scan();
+  assert.equal(result.items[0].commentId, 'c1');
   assert.equal(drive.comments.length, 1);
+});
+
+test('after a restart an open comment is matched by its text, not posted again', async () => {
+  const { scanner, drive } = setup();
+  await scanner.scan();
+  installChrome();
+  assert.equal((await scanner.scan()).items.length, 1);
+  assert.equal(drive.comments.length, 1);
+});
+
+test('after a restart a resolved comment is still a discard', async () => {
+  const { scanner, drive } = setup();
+  await scanner.scan();
+  installChrome();
+  drive.comments[0].resolved = true;
+  const result = await scanner.scan();
+  assert.deepEqual(result.items, []);
+  assert.deepEqual(await store.getDismissed('d1'), ['weak-1']);
 });
 
 test('a resolved comment is a discard: not posted again and sent as dismissed', async () => {
   const { scanner, drive, log } = setup();
   await scanner.scan();
   drive.comments[0].resolved = true;
-  assert.deepEqual(await scanner.scan(), { added: 0, alreadyOpen: 0, score: 80 });
+  assert.deepEqual((await scanner.scan()).items, []);
+  await scanner.scan();
   assert.deepEqual(log.at(-1).dismissed, ['weak-1']);
   assert.equal(drive.comments.length, 1);
 });
@@ -70,14 +92,19 @@ test('a deleted comment is a discard, found through the saved comment map', asyn
   const { scanner, drive } = setup();
   await scanner.scan();
   drive.comments[0].deleted = true;
-  assert.deepEqual(await scanner.scan(), { added: 0, alreadyOpen: 0, score: 80 });
+  assert.deepEqual((await scanner.scan()).items, []);
   assert.equal(drive.comments.length, 1);
 });
 
 test('comments from people are ignored', async () => {
   const { scanner, drive } = setup();
   drive.comments.push({ id: 'h1', content: 'Nice resume', resolved: true, deleted: false });
-  assert.equal((await scanner.scan()).added, 1);
+  assert.equal((await scanner.scan()).items.length, 1);
+});
+
+test('each item carries the section of its text', async () => {
+  const { scanner } = setup();
+  assert.equal((await scanner.scan()).items[0].section, '');
 });
 
 test('the target role is trimmed and passed to the review', async () => {

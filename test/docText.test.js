@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { docToText } from '../src/docText.js';
+import { docToText, textToDocIndex } from '../src/docText.js';
 
 const run = (startIndex, content) => ({ startIndex, textRun: { content } });
 const para = (...elements) => ({ paragraph: { elements } });
@@ -27,4 +27,13 @@ test('text joins runs and descends into tables', () => {
 test('an empty or missing document gives empty text', () => {
   assert.equal(docToText({}).text, '');
   assert.equal(docToText(undefined).text, '');
+});
+
+test('segments map text offsets back to doc indexes, across emoji and table cells', () => {
+  const { text, segments } = docToText(DOC);
+  const at = (needle) => textToDocIndex(segments, text.indexOf(needle));
+  assert.equal(at('there'), 7);
+  assert.equal(at('Cell A'), 16);
+  assert.equal(at('B'), 24 + 5);
+  assert.equal(at('now'), 38);
 });

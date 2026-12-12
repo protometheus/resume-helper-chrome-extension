@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { installChrome, jsonResponse } from './fakeChrome.js';
-import { getDocument } from '../src/docsApi.js';
+import { batchUpdate, getDocument } from '../src/docsApi.js';
 
 test('a 401 removes the cached token and retries once with a fresh one', async () => {
   const { calls } = installChrome({ tokens: ['old', 'new'] });
@@ -26,4 +26,16 @@ test('other failures throw a generic error without the response body', async () 
     status: 500,
     message: 'Google request failed (500).',
   });
+});
+
+test('batchUpdate posts the requests to the document', async () => {
+  installChrome();
+  let sent;
+  const fetchFn = async (url, init) => {
+    sent = { url, init };
+    return jsonResponse(200, {});
+  };
+  await batchUpdate('d1', [{ insertText: {} }], fetchFn);
+  assert.equal(sent.url, 'https://docs.googleapis.com/v1/documents/d1:batchUpdate');
+  assert.deepEqual(JSON.parse(sent.init.body), { requests: [{ insertText: {} }] });
 });

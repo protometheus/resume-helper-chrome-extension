@@ -6,10 +6,13 @@
   <link rel="stylesheet" href="panel.css">
 </head>
 <body>
-  <label for="role">Target job title (optional)</label>
-  <input id="role" maxlength="100" placeholder="e.g. Backend engineer">
-  <button id="scan" type="button">Scan</button>
+  <header>
+    <input id="role" maxlength="100" placeholder="Target job title (optional)" aria-label="Target job title (optional)">
+    <button id="scan" type="button">Scan</button>
+  </header>
   <p id="status" role="status"></p>
+  <ul id="list"></ul>
+  <p id="notes"></p>
   <footer>
     <span id="account"></span>
     <button id="signout" type="button" hidden>Sign out</button>

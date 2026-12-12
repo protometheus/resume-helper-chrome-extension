@@ -41,3 +41,5 @@ Maintained by the shared `token-audit` agent (`claude-agents` repo, linked at `.
 - Before `brew install`, run `brew info <f>` and check for a bottle; if it would compile from source or runs over 2 minutes, kill it and use the release binary in `~/.local/<tool>`.
 - Never pipe `git checkout`/`switch`/`commit`/`push` into `tail` or `head`; run `git branch --show-current` before the first commit.
 - macOS has BSD tools: no `sed -i`; edit with the Edit tool or python3.
+- Before the first push of a branch, run `git fetch -q origin main` and rebase if `gh pr list --state open` shows PRs touching the same files; resolve conflicts once, not in a second shipper run.
+- Run `node --check` or the targeted test file, not the full suite, between edits; full suite once after the last edit when the change is large.

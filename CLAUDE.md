@@ -38,3 +38,6 @@ Branch from `main` (`feat/…`, `fix/…`), open a PR, wait for the Tests check,
 ## Token efficiency
 Maintained by the shared `token-audit` agent (`claude-agents` repo, linked at `.claude/agents/token-audit.md`): start it in the background once a large change's PR is open.
 - Batch independent tool calls. Read files once, in excerpts (`grep -n`, `sed -n 'a,bp'`); CLAUDE.md is already in context. The `.claude/hooks/guard-reads.sh` hook blocks `cat` of CLAUDE.md/README.md and multi-file `cat`.
+- Run the suite once per verification, never twice back to back; pipe it through `| tail -8`.
+- Read a sibling repo's CLAUDE.md by section (`grep -n '^## '`, then `sed -n`), never whole; read only the contract files a change touches.
+- For a long-running background job (build, install, server), wait with one Monitor or `until` loop instead of repeated `tail` of its log.

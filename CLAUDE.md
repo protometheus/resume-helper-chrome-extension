@@ -38,3 +38,6 @@ Branch from `main` (`feat/…`, `fix/…`), open a PR, wait for the Tests check,
 ## Token efficiency
 Maintained by the shared `token-audit` agent (`claude-agents` repo, linked at `.claude/agents/token-audit.md`): start it in the background once a large change's PR is open.
 - Batch independent tool calls. Read files once, in excerpts (`grep -n`, `sed -n 'a,bp'`); CLAUDE.md is already in context. The `.claude/hooks/guard-reads.sh` hook blocks `cat` of CLAUDE.md/README.md and multi-file `cat`.
+- Before `brew install`, run `brew info <f>` and check for a bottle; if it would compile from source or runs over 2 minutes, kill it and use the release binary in `~/.local/<tool>`.
+- Never pipe `git checkout`/`switch`/`commit`/`push` into `tail` or `head`; run `git branch --show-current` before the first commit.
+- macOS has BSD tools: no `sed -i`; edit with the Edit tool or python3.

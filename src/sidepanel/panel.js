@@ -24,10 +24,6 @@ function summary({ items, score }) {
   return items.length ? `${plural(items.length, 'suggestion')} · score ${score}` : `All clear: no suggestions · score ${score}`;
 }
 
-function showNotes(count) {
-  $('notes').textContent = count ? `${plural(count, 'more note')} in the doc’s comments` : '';
-}
-
 async function activeDocId() {
   const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
   return docIdFromUrl(tab?.url);
@@ -95,8 +91,8 @@ async function onScan() {
       shown = shown.filter((i) => i !== item);
     };
     const result = await scanner.scan($('role').value);
-    showNotes(renderCards($('list'), result.items, { onApply: cardHandler(forget(actions.apply)), onDismiss: cardHandler(forget(actions.dismiss)) }));
-    shown = result.items.filter((i) => i.suggestion.replacement !== null);
+    renderCards($('list'), result.items, { onApply: cardHandler(forget(actions.apply)), onDismiss: cardHandler(forget(actions.dismiss)) });
+    shown = result.items;
     startSync(docId);
     setStatus(summary(result), true);
   } catch (err) {
@@ -113,7 +109,6 @@ async function onSignOut() {
   setStatus('');
   $('list').replaceChildren();
   shown = [];
-  showNotes(0);
   await refreshAccount();
 }
 

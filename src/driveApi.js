@@ -1,4 +1,4 @@
-import { googleJson } from './googleFetch.js';
+import { authorizedFetch, failure, googleJson } from './googleFetch.js';
 
 const BASE = 'https://www.googleapis.com/drive/v3/files';
 const LIST_FIELDS = 'nextPageToken,comments(id,content,resolved,deleted)';
@@ -33,4 +33,11 @@ export async function resolveComment(docId, commentId, fetchFn = fetch) {
   const init = { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action: 'resolve' }) };
   const url = `${BASE}/${encodeURIComponent(docId)}/comments/${encodeURIComponent(commentId)}/replies?fields=id`;
   await googleJson(url, init, fetchFn);
+}
+
+// Deleting a comment answers 204 with no body, so it cannot go through googleJson.
+export async function deleteComment(docId, commentId, fetchFn = fetch) {
+  const url = `${BASE}/${encodeURIComponent(docId)}/comments/${encodeURIComponent(commentId)}`;
+  const res = await authorizedFetch(url, { method: 'DELETE', headers: {} }, fetchFn);
+  if (!res.ok) throw failure(res);
 }

@@ -6,8 +6,7 @@ button { font: inherit; cursor: pointer; }
 button:disabled { opacity: 0.5; cursor: default; }
 #scan, .primary { background: var(--accent); color: #fff; border: 0; border-radius: 6px; padding: 6px 12px; }
 #status { color: #b3261e; margin: 12px 0 4px; }
-#status.info, #notes { color: var(--muted); }
-#notes { font-size: 12px; margin: 12px 0 0; }
+#status.info { color: var(--muted); }
 #list { list-style: none; margin: 0; padding: 0; }
 .card { display: flex; align-items: center; gap: 12px; padding: 12px 0; border-top: 1px solid var(--line); transition: opacity 0.25s; }
 .card.gone { opacity: 0; }

@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { installChrome, jsonResponse } from './fakeChrome.js';
-import { createComment, listComments, resolveComment } from '../src/driveApi.js';
+import { createComment, deleteComment, listComments, resolveComment } from '../src/driveApi.js';
 
 test('listComments follows nextPageToken and asks for deleted comments', async () => {
   installChrome({ tokens: ['t', 't'] });
@@ -61,4 +61,16 @@ test('resolveComment replies with the resolve action', async () => {
   assert.equal(new URL(sent.url).pathname, '/drive/v3/files/d1/comments/c9/replies');
   assert.equal(sent.init.method, 'POST');
   assert.deepEqual(JSON.parse(sent.init.body), { action: 'resolve' });
+});
+
+test('deleteComment sends DELETE and accepts an empty 204', async () => {
+  installChrome({ tokens: ['t'] });
+  let sent;
+  const fetchFn = async (url, init) => {
+    sent = { url, init };
+    return { ok: true, status: 204 };
+  };
+  await deleteComment('d1', 'c9', fetchFn);
+  assert.equal(new URL(sent.url).pathname, '/drive/v3/files/d1/comments/c9');
+  assert.equal(sent.init.method, 'DELETE');
 });

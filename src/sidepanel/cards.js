@@ -23,6 +23,8 @@ function button(label, className, onClick) {
   return b;
 }
 
+const NO_CHANGE_REASON = 'No automatic change is available for this suggestion. Edit the doc yourself, then resolve its comment.';
+
 function card({ suggestion, section, commentId }, onApply, onDismiss) {
   const li = el('li', 'card');
   li.dataset.commentId = commentId;
@@ -30,17 +32,21 @@ function card({ suggestion, section, commentId }, onApply, onDismiss) {
   const where = section ? `${section} · ${changeText(suggestion)}` : changeText(suggestion);
   text.append(el('div', 'title', suggestion.title), el('div', 'where', where));
   const actions = el('div', 'actions');
-  actions.append(button('Accept', 'primary', () => onApply(li)), button('Reject', 'quiet', () => onDismiss(li)));
+  const accept = button('Accept', 'primary', () => onApply(li));
+  if (suggestion.replacement === null) {
+    accept.disabled = true;
+    accept.dataset.locked = 'true';
+    accept.title = NO_CHANGE_REASON;
+  }
+  actions.append(accept, button('Reject', 'quiet', () => onDismiss(li)));
   li.append(text, actions);
   return li;
 }
 
-// Renders a card for each suggestion that has a change to apply; returns how many flag-only ones were left out.
+// Renders a card for every suggestion; flag-only ones get a disabled Accept that explains why.
 export function renderCards(list, items, { onApply, onDismiss }) {
   list.replaceChildren();
-  const cards = items.filter((i) => i.suggestion.replacement !== null);
-  for (const item of cards) list.append(card(item, (li) => onApply(item, li), (li) => onDismiss(item, li)));
-  return items.length - cards.length;
+  for (const item of items) list.append(card(item, (li) => onApply(item, li), (li) => onDismiss(item, li)));
 }
 
 // Fades a card out, then removes it so the list closes up (a timer, so it works without transitions).
@@ -55,5 +61,5 @@ export function removeCardFor(list, commentId) {
 
 export function setBusy(li, busy) {
   li.classList.toggle('busy', busy);
-  for (const b of li.querySelectorAll('button')) b.disabled = busy;
+  for (const b of li.querySelectorAll('button')) b.disabled = busy || b.dataset.locked === 'true';
 }

@@ -23,13 +23,14 @@ function button(label, className, onClick) {
   return b;
 }
 
-function card({ suggestion, section }, onApply, onDismiss) {
+function card({ suggestion, section, commentId }, onApply, onDismiss) {
   const li = el('li', 'card');
+  li.dataset.commentId = commentId;
   const text = el('div', 'text');
   const where = section ? `${section} · ${changeText(suggestion)}` : changeText(suggestion);
   text.append(el('div', 'title', suggestion.title), el('div', 'where', where));
   const actions = el('div', 'actions');
-  actions.append(button('Apply', 'primary', () => onApply(li)), button('Dismiss', 'quiet', () => onDismiss(li)));
+  actions.append(button('Accept', 'primary', () => onApply(li)), button('Reject', 'quiet', () => onDismiss(li)));
   li.append(text, actions);
   return li;
 }
@@ -46,6 +47,10 @@ export function renderCards(list, items, { onApply, onDismiss }) {
 export function removeCard(li) {
   li.classList.add('gone');
   setTimeout(() => li.remove(), 300);
+}
+
+export function removeCardFor(list, commentId) {
+  for (const li of list.querySelectorAll('li.card')) if (li.dataset.commentId === commentId) removeCard(li);
 }
 
 export function setBusy(li, busy) {

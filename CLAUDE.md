@@ -1,7 +1,7 @@
 # CLAUDE.md
 
 ## What this project is
-A Manifest V3 Chrome extension. It detects a resume open in Google Docs, asks the local `job-board-backend` (`POST /api/resume/review`) for rule-based suggestions, and posts each one as a comment on the doc through the Google Drive API (the side panel is only a Scan button and an optional target job title). Plain JavaScript ES modules, no bundler, no runtime dependencies, Node 24 (`.nvmrc`) for tests.
+A Manifest V3 Chrome extension. It detects a resume open in Google Docs, asks the local `job-board-backend` (`POST /api/resume/review`) for rule-based suggestions, and posts each one as a comment on the doc through the Google Drive API (the side panel has a Scan button, an optional target job title, and a card per suggestion with Accept and Reject; it drops cards whose comment is resolved or deleted in the doc). Plain JavaScript ES modules, no bundler, no runtime dependencies, Node 24 (`.nvmrc`) for tests.
 
 ## Architecture rules
 1. **The backend owns the rules.** Suggestion logic lives in `job-board-backend`; this repo only scans, displays and applies. Keep the contract in sync with the backend README.

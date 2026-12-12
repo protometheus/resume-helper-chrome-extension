@@ -1,6 +1,6 @@
 # job-board-chrome-extension
 
-A Manifest V3 Chrome extension that reviews a resume open in Google Docs. It asks the local `job-board-backend` for rule-based suggestions, shows them in a side panel, and applies the edits you accept through the Google Docs API. It needs backend PR [#38](https://github.com/protometheus/job-board-backend/pull/38) (`POST /api/resume/review`), already merged.
+A Manifest V3 Chrome extension that reviews a resume open in Google Docs. It asks the local `job-board-backend` for rule-based suggestions, and posts each one as a comment on the doc (through the Google Drive API) for you to apply or discard. It needs backend PR [#38](https://github.com/protometheus/job-board-backend/pull/38) (`POST /api/resume/review`), already merged.
 
 No bundler and no runtime dependencies. Node 24 (`.nvmrc`) is only needed for tests.
 
@@ -12,7 +12,7 @@ No bundler and no runtime dependencies. Node 24 (`.nvmrc`) is only needed for te
 2. `npm run doctor` and check that every line says PASS.
 3. Open `chrome://extensions`, turn on Developer mode, click **Load unpacked**, and pick this folder. After any change to `manifest.json`, click the reload icon on the extension card.
 4. Click the extension's toolbar icon to open the side panel and click **Sign in** (uses your Chrome profile's Google account).
-5. Open a resume in Google Docs. A "Want help editing your resume?" toast appears; click **Yes**. Click an underlined span, then **Accept changes** or **Discard**.
+5. Open a resume in Google Docs. A "Want help editing your resume?" toast appears; click **Yes** (or click the toolbar icon). In the side panel, optionally type a target job title and click **Scan**. Each suggestion appears as a comment in the doc; make the edit yourself, or resolve or delete the comment to discard it. Discarded suggestions do not come back on rescan.
 
 ## Google sign-in
 
@@ -26,10 +26,10 @@ If `client_id` still contains `REPLACE_ME`, the Sign in button shows "Set your G
 ### Reference: creating your own OAuth client
 
 1. Go to https://console.cloud.google.com/ and click the project picker, then **New project**. Name it and click **Create**.
-2. Open **APIs & Services > Library**, search for **Google Docs API**, click it, then **Enable**.
+2. Open **APIs & Services > Library**, enable both **Google Docs API** and **Google Drive API** (search, click, **Enable**).
 3. Open **APIs & Services > OAuth consent screen** (or **Google Auth Platform > Branding**). Choose user type **External**, fill in the app name and your email, and save. Keep the publishing status **Testing**.
 4. Under **Audience** (or **Test users**), click **Add users** and add your own Google account.
-5. Under **Data Access** (or **Scopes**), click **Add or remove scopes** and add `https://www.googleapis.com/auth/documents`. Save.
+5. Under **Data Access** (or **Scopes**), click **Add or remove scopes** and add `https://www.googleapis.com/auth/drive` (needed to comment on your doc). If you signed in before this change, add the scope, then sign out and sign in again.
 6. Open **APIs & Services > Credentials > Create credentials > OAuth client ID**. Application type **Chrome Extension**. Set **Item ID** to `hplmfekkgbifcdnghiplkfjbafalnegb`. Click **Create**.
 7. Copy the client ID into `oauth2.client_id` in `manifest.json`, run `npm run doctor`, reload the extension at `chrome://extensions`, and sign in.
 
@@ -41,14 +41,14 @@ If `client_id` still contains `REPLACE_ME`, the Sign in button shows "Set your G
 
 ## Privacy
 
-Resume text lives only in memory and goes only to the local backend. Only dismissed suggestion IDs and prompt dismissals are kept, in `chrome.storage.session`.
+Resume text lives only in memory and goes only to the local backend. The only other place it appears is the short quoted excerpt in each comment, which is posted to Google Drive on the same document. Only dismissed suggestion IDs, the comment-to-suggestion ID map and prompt dismissals are kept, in `chrome.storage.session`.
 
 ## Known limits
 
 - Suggestions are rule-based, not AI-written.
-- Underlines appear in the side panel's copy of the text, not on the Google Doc page.
+- Suggestions are comments, not tracked edits: the Google Docs API cannot create Suggesting-mode changes, so you make each edit by hand. Docs may list a comment without highlighting its span; the comment quotes the text.
 - The side panel is used instead of a popup: clicking the toolbar icon opens it, and sign in/out lives there.
-- A suggestion that spans an image, page break or other non-text element cannot be applied; it is skipped and the doc is rescanned.
-- If the doc changes between scan and Accept, the edit is not applied and the doc is rescanned.
+- A resolved comment stays discarded for good. A deleted comment is remembered only for the browser session.
+- Scanning needs the Drive scope, which covers all your Drive files; the extension only reads and comments on the open doc.
 - Text is read from the first tab of a document.
 - The backend must be running on `127.0.0.1:8080`; otherwise the panel says to start it.

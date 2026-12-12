@@ -4,86 +4,84 @@ import { installChrome } from './fakeChrome.js';
 import * as store from '../src/store.js';
 import { createScanner } from '../src/scanLoop.js';
 
-function fakeDocs(initial) {
-  const d = { text: initial, rev: 1, replaced: [], conflictNext: false };
-  d.getDocument = async () => ({
-    revisionId: `r${d.rev}`,
-    body: { content: [{ paragraph: { elements: [{ startIndex: 1, textRun: { content: d.text } }] } }] },
-  });
-  d.replaceRange = async (_id, rev, s, e, text) => {
-    d.replaced.push({ rev, s, e, text });
-    if (d.conflictNext) { d.conflictNext = false; d.text += ' (edited elsewhere)'; d.rev += 1; return false; }
-    d.text = d.text.slice(0, s - 1) + text + d.text.slice(e - 1);
-    d.rev += 1;
-    return true;
+const TEXT = 'Responsible for APIs\n';
+
+const docs = {
+  getDocument: async () => ({ body: { content: [{ paragraph: { elements: [{ startIndex: 1, textRun: { content: TEXT } }] } }] } }),
+};
+
+// A fake Drive: comments live in an array; deleted ones lose their content like the real API.
+function fakeDrive() {
+  const d = { comments: [], n: 0 };
+  d.listComments = async () => d.comments.map((c) => (c.deleted ? { id: c.id, deleted: true } : { ...c }));
+  d.createComment = async (_docId, { content }) => {
+    d.n += 1;
+    d.comments.push({ id: `c${d.n}`, content, resolved: false, deleted: false });
+    return `c${d.n}`;
   };
   return d;
 }
 
 // A tiny rule engine: flags "Responsible for" unless its id was dismissed.
 function fakeReview(log) {
-  return async ({ text, dismissed }) => {
-    log.push({ text, dismissed });
+  return async ({ text, targetRole, dismissed }) => {
+    log.push({ targetRole, dismissed });
     const start = text.indexOf('Responsible for');
-    const id = 'weak-1';
-    const suggestions = start < 0 || dismissed.includes(id) ? [] : [{
-      id, rule: 'weak-opener', title: 't', detail: 'd', start, end: start + 15, original: 'Responsible for', replacement: 'Led',
-    }];
+    const flagged = start >= 0 && !dismissed.includes('weak-1');
+    const suggestions = flagged
+      ? [{ id: 'weak-1', title: 'Weak opener', detail: 'd', start, end: start + 15, original: 'Responsible for', replacement: 'Led' }]
+      : [];
     return { suggestions, score: 80 };
   };
 }
 
-function setup(text = 'Responsible for APIs\n') {
+function setup() {
   installChrome();
-  const docs = fakeDocs(text);
+  const drive = fakeDrive();
   const log = [];
-  const scanner = createScanner({ docId: 'd1', docs, review: fakeReview(log), store });
-  return { docs, log, scanner };
+  const scanner = createScanner({ docId: 'd1', docs, drive, review: fakeReview(log), store });
+  return { drive, log, scanner };
 }
 
-test('scan returns suggestions for the doc text', async () => {
-  const { scanner } = setup();
-  const state = await scanner.scan();
-  assert.equal(state.suggestions.length, 1);
-  assert.equal(state.revisionId, 'r1');
+test('the first scan posts one comment per suggestion', async () => {
+  const { scanner, drive } = setup();
+  assert.deepEqual(await scanner.scan(), { added: 1, alreadyOpen: 0, score: 80 });
+  assert.equal(drive.comments.length, 1);
+  assert.match(drive.comments[0].content, /replace “Responsible for” with “Led”/);
 });
 
-test('accept edits the doc with the right range and rescans', async () => {
-  const { scanner, docs, log } = setup();
+test('a rescan does not post a comment that is still open', async () => {
+  const { scanner, drive } = setup();
   await scanner.scan();
-  const state = await scanner.accept(scanner.state.suggestions[0]);
-  assert.deepEqual(docs.replaced, [{ rev: 'r1', s: 1, e: 16, text: 'Led' }]);
-  assert.equal(log.at(-1).text, 'Led APIs\n');
-  assert.equal(state.suggestions.length, 0);
+  assert.deepEqual(await scanner.scan(), { added: 0, alreadyOpen: 1, score: 80 });
+  assert.equal(drive.comments.length, 1);
 });
 
-test('accept on a revision conflict just rescans the changed doc', async () => {
-  const { scanner, docs } = setup();
+test('a resolved comment is a discard: not posted again and sent as dismissed', async () => {
+  const { scanner, drive, log } = setup();
   await scanner.scan();
-  docs.conflictNext = true;
-  const state = await scanner.accept(scanner.state.suggestions[0]);
-  assert.equal(state.revisionId, 'r2');
-  assert.equal(state.suggestions.length, 1);
-});
-
-test('discard stores the id, rescans and keeps it hidden', async () => {
-  const { scanner, log } = setup();
-  await scanner.scan();
-  const state = await scanner.discard(scanner.state.suggestions[0]);
+  drive.comments[0].resolved = true;
+  assert.deepEqual(await scanner.scan(), { added: 0, alreadyOpen: 0, score: 80 });
   assert.deepEqual(log.at(-1).dismissed, ['weak-1']);
-  assert.equal(state.suggestions.length, 0);
+  assert.equal(drive.comments.length, 1);
 });
 
-test('flag-only suggestions are never written to the doc', async () => {
-  const { scanner, docs } = setup();
+test('a deleted comment is a discard, found through the saved comment map', async () => {
+  const { scanner, drive } = setup();
   await scanner.scan();
-  await scanner.accept({ ...scanner.state.suggestions[0], replacement: null });
-  assert.equal(docs.replaced.length, 0);
+  drive.comments[0].deleted = true;
+  assert.deepEqual(await scanner.scan(), { added: 0, alreadyOpen: 0, score: 80 });
+  assert.equal(drive.comments.length, 1);
 });
 
-test('a stale suggestion whose text no longer matches is not applied', async () => {
-  const { scanner, docs } = setup();
-  await scanner.scan();
-  await scanner.accept({ ...scanner.state.suggestions[0], original: 'Something else' });
-  assert.equal(docs.replaced.length, 0);
+test('comments from people are ignored', async () => {
+  const { scanner, drive } = setup();
+  drive.comments.push({ id: 'h1', content: 'Nice resume', resolved: true, deleted: false });
+  assert.equal((await scanner.scan()).added, 1);
+});
+
+test('the target role is trimmed and passed to the review', async () => {
+  const { scanner, log } = setup();
+  await scanner.scan('  Backend engineer ');
+  assert.equal(log[0].targetRole, 'Backend engineer');
 });

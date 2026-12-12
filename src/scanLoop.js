@@ -1,36 +1,38 @@
-import { docToText, toDocRange } from './docText.js';
+import { commentText, parseMarker } from './commentText.js';
+import { docToText } from './docText.js';
 
-// Scan, then rescan after every accept or discard: offsets are only valid for the text they came from.
-export function createScanner({ docId, docs, review, store }) {
-  const state = { text: '', segments: [], revisionId: '', suggestions: [], score: 0, targetRole: '' };
+// Our comment carries a marker with the suggestion id. A deleted comment has no text,
+// so its id comes from the map saved when we posted it.
+function suggestionId(comment, posted) {
+  return parseMarker(comment.content) || posted[comment.id] || null;
+}
 
-  async function scan() {
-    const doc = await docs.getDocument(docId);
-    const { text, segments } = docToText(doc);
-    const dismissed = await store.getDismissed(docId);
-    const result = await review({ text, targetRole: state.targetRole, dismissed });
-    Object.assign(state, { text, segments, revisionId: doc.revisionId, suggestions: result.suggestions, score: result.score });
-    return state;
+// Resolved and deleted comments are discards; open ones are already on the doc.
+async function sortComments(docId, drive, store) {
+  const posted = await store.getPosted(docId);
+  const open = new Set();
+  for (const comment of await drive.listComments(docId)) {
+    const id = suggestionId(comment, posted);
+    if (!id) continue;
+    if (comment.resolved || comment.deleted) await store.addDismissed(docId, id);
+    else open.add(id);
   }
+  return open;
+}
 
-  async function accept(suggestion) {
-    const { start, end, original, replacement } = suggestion;
-    const range = toDocRange(state.segments, start, end);
-    const fresh = replacement !== null && range && state.text.slice(start, end) === original;
-    if (fresh) {
-      await docs.replaceRange(docId, state.revisionId, range.startIndex, range.endIndex, replacement);
+// One scan posts a comment for each new suggestion; nothing in the doc text is changed.
+export function createScanner({ docId, docs, drive, review, store }) {
+  async function scan(targetRole = '') {
+    const { text } = docToText(await docs.getDocument(docId));
+    const open = await sortComments(docId, drive, store);
+    const result = await review({ text, targetRole: targetRole.trim(), dismissed: await store.getDismissed(docId) });
+    const fresh = result.suggestions.filter((s) => !open.has(s.id));
+    for (const s of fresh) {
+      const commentId = await drive.createComment(docId, commentText(s));
+      await store.recordPosted(docId, commentId, s.id);
     }
-    return scan();
+    return { added: fresh.length, alreadyOpen: result.suggestions.length - fresh.length, score: result.score };
   }
 
-  async function discard(suggestion) {
-    await store.addDismissed(docId, suggestion.id);
-    return scan();
-  }
-
-  function setTargetRole(role) {
-    state.targetRole = role.trim();
-  }
-
-  return { scan, accept, discard, setTargetRole, state };
+  return { scan };
 }

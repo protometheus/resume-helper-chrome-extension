@@ -27,5 +27,5 @@ test('missing or wrong key fails with FAIL lines', () => {
 
 test('manifest declares the required permissions and scope', () => {
   assert.deepEqual([...manifest.permissions].sort(), ['identity', 'identity.email', 'sidePanel', 'storage']);
-  assert.deepEqual(manifest.oauth2.scopes, ['https://www.googleapis.com/auth/documents']);
+  assert.deepEqual(manifest.oauth2.scopes, ['https://www.googleapis.com/auth/drive']);
 });

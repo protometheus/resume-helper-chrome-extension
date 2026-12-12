@@ -1,4 +1,4 @@
-# job-board-chrome-extension
+# resume-helper-chrome-extension
 
 A Manifest V3 Chrome extension that reviews a resume open in Google Docs. It asks the local `job-board-backend` for rule-based suggestions, and posts each one as a comment on the doc (through the Google Drive API). The side panel lists the suggestions with **Accept** and **Reject** buttons. It needs backend PR [#38](https://github.com/protometheus/job-board-backend/pull/38) (`POST /api/resume/review`), already merged, and the backend change that gives `target-skill` suggestions an example bullet (`feat/skill-example-bullets`).
 

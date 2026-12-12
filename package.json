@@ -1,5 +1,5 @@
 {
-  "name": "job-board-chrome-extension",
+  "name": "resume-helper-chrome-extension",
   "version": "0.1.0",
   "private": true,
   "description": "Chrome extension (Manifest V3) that reviews a resume in Google Docs and applies suggested edits.",

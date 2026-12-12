@@ -6,7 +6,8 @@ import { docIdFromUrl } from '../docUrl.js';
 import { send } from '../messaging.js';
 import { createScanner } from '../scanLoop.js';
 import { createActions } from '../suggestionActions.js';
-import { removeCard, renderCards, setBusy } from './cards.js';
+import { findClosed } from '../panelSync.js';
+import { removeCard, removeCardFor, renderCards, setBusy } from './cards.js';
 
 const $ = (id) => document.getElementById(id);
 
@@ -61,6 +62,25 @@ function showElapsed() {
   return () => clearInterval(timer);
 }
 
+const SYNC_MS = 8000;
+let shown = [];
+let syncTimer = null;
+
+// While cards are showing, drops those whose comment was resolved or deleted in the doc.
+function startSync(docId) {
+  clearInterval(syncTimer);
+  syncTimer = setInterval(async () => {
+    if (document.hidden || !shown.length) return;
+    try {
+      const closed = await findClosed({ docId, drive, store }, shown);
+      shown = shown.filter((i) => !closed.includes(i));
+      for (const { commentId } of closed) removeCardFor($('list'), commentId);
+    } catch {
+      // A failed poll is retried on the next tick.
+    }
+  }, SYNC_MS);
+}
+
 async function onScan() {
   const docId = await activeDocId();
   if (!docId) return setStatus('Open a Google Doc to review it.', true);
@@ -70,8 +90,14 @@ async function onScan() {
     await auth.getToken({ interactive: true });
     const scanner = createScanner({ docId, docs, drive, store, review: (payload) => send({ type: 'review', payload }) });
     const actions = createActions({ docId, docs, drive, store });
+    const forget = (run) => async (item) => {
+      await run(item);
+      shown = shown.filter((i) => i !== item);
+    };
     const result = await scanner.scan($('role').value);
-    showNotes(renderCards($('list'), result.items, { onApply: cardHandler(actions.apply), onDismiss: cardHandler(actions.dismiss) }));
+    showNotes(renderCards($('list'), result.items, { onApply: cardHandler(forget(actions.apply)), onDismiss: cardHandler(forget(actions.dismiss)) }));
+    shown = result.items.filter((i) => i.suggestion.replacement !== null);
+    startSync(docId);
     setStatus(summary(result), true);
   } catch (err) {
     setStatus(err.message);
@@ -86,6 +112,7 @@ async function onSignOut() {
   await auth.signOut();
   setStatus('');
   $('list').replaceChildren();
+  shown = [];
   showNotes(0);
   await refreshAccount();
 }

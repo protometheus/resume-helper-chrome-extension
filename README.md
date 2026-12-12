@@ -1,6 +1,6 @@
 # job-board-chrome-extension
 
-A Manifest V3 Chrome extension that reviews a resume open in Google Docs. It asks the local `job-board-backend` for rule-based suggestions, and posts each one as a comment on the doc (through the Google Drive API). The side panel lists the suggestions with **Apply** and **Dismiss** buttons. It needs backend PR [#38](https://github.com/protometheus/job-board-backend/pull/38) (`POST /api/resume/review`), already merged, and the backend change that gives `target-skill` suggestions an example bullet (`feat/skill-example-bullets`).
+A Manifest V3 Chrome extension that reviews a resume open in Google Docs. It asks the local `job-board-backend` for rule-based suggestions, and posts each one as a comment on the doc (through the Google Drive API). The side panel lists the suggestions with **Accept** and **Reject** buttons. It needs backend PR [#38](https://github.com/protometheus/job-board-backend/pull/38) (`POST /api/resume/review`), already merged, and the backend change that gives `target-skill` suggestions an example bullet (`feat/skill-example-bullets`).
 
 No bundler and no runtime dependencies. Node 24 (`.nvmrc`) is only needed for tests.
 
@@ -12,7 +12,7 @@ No bundler and no runtime dependencies. Node 24 (`.nvmrc`) is only needed for te
 2. `npm run doctor` and check that every line says PASS.
 3. Open `chrome://extensions`, turn on Developer mode, click **Load unpacked**, and pick this folder. After any change to `manifest.json`, click the reload icon on the extension card.
 4. Click the extension's toolbar icon to open the side panel and click **Sign in** (uses your Chrome profile's Google account).
-5. Open a resume in Google Docs. A "Want help editing your resume?" toast appears; click **Yes** (or click the toolbar icon). In the side panel, optionally type a target job title and click **Scan**. Each suggestion appears as a comment in the doc and as a card in the panel. **Apply** makes the edit in the doc (a missing skill adds an example bullet after your last Experience bullet; fill in its `[brackets]`), **Dismiss** leaves the text alone. Both resolve the comment. You can also resolve or delete a comment yourself. Discarded suggestions do not come back on rescan. Notes that need your own facts, such as a missing number, stay as comments only.
+5. Open a resume in Google Docs. A "Want help editing your resume?" toast appears; click **Yes** (or click the toolbar icon). In the side panel, optionally type a target job title and click **Scan**. Each suggestion appears as a comment in the doc and as a card in the panel. **Accept** makes the edit in the doc (a missing skill adds an example bullet after your last Experience bullet; fill in its `[brackets]`), **Reject** leaves the text alone. Both resolve the comment. You can also resolve or delete a comment in the doc yourself; its card then disappears from the panel within a few seconds. Discarded suggestions do not come back on rescan. Notes that need your own facts, such as a missing number, stay as comments only.
 
 ## Google sign-in
 

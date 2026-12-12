@@ -6,18 +6,14 @@
   <link rel="stylesheet" href="panel.css">
 </head>
 <body>
-  <header>
-    <span id="account"></span>
-    <button id="auth" type="button">Sign in</button>
-  </header>
+  <label for="role">Target job title (optional)</label>
+  <input id="role" maxlength="100" placeholder="e.g. Backend engineer">
+  <button id="scan" type="button">Scan</button>
   <p id="status" role="status"></p>
-  <section id="controls" hidden>
-    <label>Target role <input id="role" maxlength="100" placeholder="e.g. Backend engineer"></label>
-    <button id="rescan" type="button">Rescan</button>
-    <span id="summary"></span>
-  </section>
-  <section id="card" hidden></section>
-  <pre id="resume"></pre>
+  <footer>
+    <span id="account"></span>
+    <button id="signout" type="button" hidden>Sign out</button>
+  </footer>
   <script type="module" src="panel.js"></script>
 </body>
 </html>

@@ -9,11 +9,12 @@
   "host_permissions": [
     "https://docs.google.com/document/*",
     "https://docs.googleapis.com/*",
+    "https://www.googleapis.com/*",
     "http://127.0.0.1:8080/*"
   ],
   "oauth2": {
     "client_id": "499557221166-u37maus7ssthf8lh7psd3k8m9rg448oo.apps.googleusercontent.com",
-    "scopes": ["https://www.googleapis.com/auth/documents"]
+    "scopes": ["https://www.googleapis.com/auth/drive"]
   },
   "background": { "service_worker": "src/background.js", "type": "module" },
   "action": { "default_title": "Resume review" },

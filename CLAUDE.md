@@ -22,3 +22,19 @@ A Manifest V3 Chrome extension. It detects a resume open in Google Docs, asks th
 
 ## Shipping
 Branch from `main` (`feat/…`, `fix/…`), open a PR, wait for the Tests check, squash-merge. Commit messages and PR bodies carry the attribution lines. The change that adds backend behavior merges first; name the dependency in the PR.
+
+## Testing defaults
+- **Don't run the suite after each edit.** Run it only when the user invokes `/run-tests`, asks for a run, or the change is **large**: 3 or more files in `src/`, 150 or more changed source lines (excluding `test/` and docs), a change to `manifest.json`, `package*.json`, `.nvmrc` or `.github/workflows/`, or a move/rename of source files. Invoke `run-tests` once, after the last edit.
+- CI still runs the suite on every PR and merge.
+
+## Reviews
+- Invoke the `review-pr` skill (`.claude/skills/review-pr/`) on every finished change, before committing or opening a PR. Order: edits → `run-tests` if large → `review-pr` → commit/PR.
+- `claude-review.yml` runs it in CI, report-only. The review never merges.
+
+## Cross-repo changes
+- When a change alters the contract with `job-board-backend` (`POST /api/resume/review` request or response), start the `contract-sync` agent in the background.
+- Changes the user requested that need no further input ship through the `pr-shipper` agent (`.claude/agents/`), one branch and one agent per repo.
+
+## Token efficiency
+Maintained by the shared `token-audit` agent (`claude-agents` repo, linked at `.claude/agents/token-audit.md`): start it in the background once a large change's PR is open.
+- Batch independent tool calls. Read files once, in excerpts (`grep -n`, `sed -n 'a,bp'`); CLAUDE.md is already in context. The `.claude/hooks/guard-reads.sh` hook blocks `cat` of CLAUDE.md/README.md and multi-file `cat`.

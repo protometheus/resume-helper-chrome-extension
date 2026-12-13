@@ -1,0 +1,174 @@
+{
+  "tag": "ul",
+  "children": [
+    {
+      "tag": "li",
+      "class": "card",
+      "data": {
+        "commentId": "c-s1"
+      },
+      "children": [
+        {
+          "tag": "div",
+          "class": "text",
+          "children": [
+            {
+              "tag": "div",
+              "class": "title",
+              "text": "Weak phrase"
+            },
+            {
+              "tag": "div",
+              "class": "where",
+              "text": "Experience · “Responsible for utilizing” → “Used”"
+            }
+          ]
+        },
+        {
+          "tag": "div",
+          "class": "actions",
+          "children": [
+            {
+              "tag": "button",
+              "class": "primary",
+              "text": "Accept"
+            },
+            {
+              "tag": "button",
+              "class": "quiet",
+              "text": "Reject"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "tag": "li",
+      "class": "card",
+      "data": {
+        "commentId": "c-s2"
+      },
+      "children": [
+        {
+          "tag": "div",
+          "class": "text",
+          "children": [
+            {
+              "tag": "div",
+              "class": "title",
+              "text": "Filler words"
+            },
+            {
+              "tag": "div",
+              "class": "where",
+              "text": "Experience · delete “Worked on”"
+            }
+          ]
+        },
+        {
+          "tag": "div",
+          "class": "actions",
+          "children": [
+            {
+              "tag": "button",
+              "class": "primary",
+              "text": "Accept"
+            },
+            {
+              "tag": "button",
+              "class": "quiet",
+              "text": "Reject"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "tag": "li",
+      "class": "card",
+      "data": {
+        "commentId": "c-s3"
+      },
+      "children": [
+        {
+          "tag": "div",
+          "class": "text",
+          "children": [
+            {
+              "tag": "div",
+              "class": "title",
+              "text": "Add skill: Kubernetes"
+            },
+            {
+              "tag": "div",
+              "class": "where",
+              "text": "Skills · + “Deployed [service] on Kubernetes, [result].”"
+            }
+          ]
+        },
+        {
+          "tag": "div",
+          "class": "actions",
+          "children": [
+            {
+              "tag": "button",
+              "class": "primary",
+              "text": "Accept"
+            },
+            {
+              "tag": "button",
+              "class": "quiet",
+              "text": "Reject"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "tag": "li",
+      "class": "card",
+      "data": {
+        "commentId": "c-s4"
+      },
+      "children": [
+        {
+          "tag": "div",
+          "class": "text",
+          "children": [
+            {
+              "tag": "div",
+              "class": "title",
+              "text": "Add a number"
+            },
+            {
+              "tag": "div",
+              "class": "where",
+              "text": "Experience · “- Worked on dashboards and led a team o…”"
+            }
+          ]
+        },
+        {
+          "tag": "div",
+          "class": "actions",
+          "children": [
+            {
+              "tag": "button",
+              "class": "primary",
+              "text": "Accept",
+              "disabled": true,
+              "title": "No automatic change is available for this suggestion. Edit the doc yourself, then resolve its comment.",
+              "data": {
+                "locked": "true"
+              }
+            },
+            {
+              "tag": "button",
+              "class": "quiet",
+              "text": "Reject"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

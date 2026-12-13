@@ -1,0 +1,40 @@
+[
+  {
+    "id": "s1",
+    "section": "Experience",
+    "docIndex": 191,
+    "quote": true,
+    "change": {
+      "kind": "replace",
+      "text": "Used"
+    }
+  },
+  {
+    "id": "s2",
+    "section": "Experience",
+    "docIndex": 268,
+    "quote": true,
+    "change": {
+      "kind": "delete"
+    }
+  },
+  {
+    "id": "s3",
+    "section": "Skills",
+    "docIndex": 327,
+    "quote": true,
+    "change": {
+      "kind": "insert",
+      "text": "Deployed [service] on Kubernetes, [result]."
+    }
+  },
+  {
+    "id": "s4",
+    "section": "Experience",
+    "docIndex": 266,
+    "quote": true,
+    "change": {
+      "kind": "flag"
+    }
+  }
+]

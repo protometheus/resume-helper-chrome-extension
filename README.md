@@ -37,7 +37,37 @@ If `client_id` still contains `REPLACE_ME`, the Sign in button shows "Set your G
 
 - `npm test` runs the hermetic `node:test` suite (fake `chrome`, fake `fetch`); `npm run test:verbose` shows names.
 - `npm run doctor` checks `manifest.json`: key present, computed extension ID equals the expected one, client ID is not a placeholder.
+- `npm run test:integration` runs the live backend contract test; see Testing.
 - Never commit the signing key (`*.pem`).
+
+## Testing
+
+Layers:
+
+1. **Unit** (`test/*.test.js`): hermetic `node:test` with a fake `chrome` (`test/fakeChrome.js`), a fake DOM (`test/fakeDom.js`) and a fake `fetch`. No network, made-up resume text only.
+2. **Regression** (`test/regression/*.test.js`, part of `npm test`): golden snapshots of the scan pipeline and the manifest. Fixtures are in `test/regression/fixtures/` (a made-up Google Docs JSON and a backend review response); goldens are in `test/regression/golden/`.
+3. **Integration** (`test/integration/backend.live.js`, not part of `npm test`): the real `backendClient.js` with the extension's `Origin` against a running `job-board-backend`.
+
+How to run:
+
+- `npm test` (or `npm run test:verbose`): layers 1 and 2. A golden diff fails the test.
+- `UPDATE_GOLDEN=1 npm test`: rewrite the goldens, then review `git diff test/regression/golden` before committing.
+- `npm run test:integration`: layer 3. `BACKEND_URL` defaults to `http://127.0.0.1:8080`. It skips when the backend is unreachable; `REQUIRE_BACKEND=1` makes that a failure. Locally: `PORT=8099 DATA_DIR=$(mktemp -d) go run ./cmd/jobboard` in `job-board-backend`, then `BACKEND_URL=http://127.0.0.1:8099 npm run test:integration`.
+- `npm run doctor`: manifest sanity check (key, extension ID, client ID).
+
+CI (`.github/workflows/tests.yml`): the `test` job runs `npm test` on every PR and push to `main`. The `integration` job checks out `protometheus/job-board-backend` into `backend/`, installs Go from its `go.mod`, starts `go run ./cmd/jobboard`, waits for `/healthz`, and runs `npm run test:integration` with `REQUIRE_BACKEND=1`. The backend repo is private, so the default `GITHUB_TOKEN` cannot read it: the job runs only by hand (Actions > Tests > Run workflow) and needs a repository secret `BACKEND_REPO_TOKEN`, a read-only token for that repo.
+
+Coverage by module:
+
+| Module | Covered by |
+| --- | --- |
+| `docText.js`, `resumeDetect.js`, `sections.js`, `change.js`, `commentText.js`, `sidepanel/cards.js` | unit tests and the pipeline goldens (`scanPipeline.test.js`) |
+| `backendClient.js` | unit test (fake `fetch`) and the live integration test |
+| `manifest.json`, extension ID | `manifest.test.js` golden, `npm run doctor` |
+| `auth.js`, `docsApi.js`, `driveApi.js`, `googleFetch.js`, `store.js`, `scanLoop.js`, `applyEdit.js`, `suggestionActions.js`, `panelSync.js`, `router.js`, `keepAlive.js`, `docUrl.js` | unit tests |
+| `background.js`, `content.js`, `contentMain.js`, `toast.js`, `messaging.js`, `popup/`, `sidepanel/panel.js` | no direct tests |
+
+Known gaps: no test runs in real Chrome (message passing, the service worker lifecycle, the side panel and toast DOM); Google APIs are only faked, so a Docs or Drive API change is not caught; the integration test checks the rules-based review shape, not the LLM mode.
 
 ## Privacy
 

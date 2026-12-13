@@ -1,0 +1,45 @@
+{
+  "score": 72,
+  "suggestions": [
+    {
+      "id": "s1",
+      "rule": "weak-verb",
+      "title": "Weak phrase",
+      "detail": "Start with a strong verb.",
+      "start": 190,
+      "end": 215,
+      "original": "Responsible for utilizing",
+      "replacement": "Used"
+    },
+    {
+      "id": "s2",
+      "rule": "filler",
+      "title": "Filler words",
+      "detail": "Cut words that add nothing.",
+      "start": 267,
+      "end": 277,
+      "original": "Worked on ",
+      "replacement": ""
+    },
+    {
+      "id": "s3",
+      "rule": "target-skill",
+      "title": "Add skill: Kubernetes",
+      "detail": "The target role asks for Kubernetes.",
+      "start": 326,
+      "end": 353,
+      "original": "Go, PostgreSQL, AWS, Docker",
+      "replacement": "Go, PostgreSQL, AWS, Docker\n- Deployed [service] on Kubernetes, [result]."
+    },
+    {
+      "id": "s4",
+      "rule": "missing-metric",
+      "title": "Add a number",
+      "detail": "Quantify the result.",
+      "start": 265,
+      "end": 318,
+      "original": "- Worked on dashboards and led a team of 4 engineers.",
+      "replacement": null
+    }
+  ]
+}

@@ -1,0 +1,53 @@
+{
+  "text": "Jane Doe\njane.doe@example.com | 555-010-0100\nSummary\nBackend engineer with 7 years of experience building Go services.\nExperience\nSenior Backend Engineer, Example Corp  Jan 2019 - Present\n- Responsible for utilizing tools to ship Go and PostgreSQL services on AWS.\n- Worked on dashboards and led a team of 4 engineers.\nSkills\nGo, PostgreSQL, AWS, Docker\nEducation\nB.S. Computer Science\n",
+  "segments": [
+    {
+      "offset": 0,
+      "index": 1
+    },
+    {
+      "offset": 9,
+      "index": 10
+    },
+    {
+      "offset": 45,
+      "index": 46
+    },
+    {
+      "offset": 53,
+      "index": 54
+    },
+    {
+      "offset": 119,
+      "index": 120
+    },
+    {
+      "offset": 130,
+      "index": 131
+    },
+    {
+      "offset": 188,
+      "index": 189
+    },
+    {
+      "offset": 265,
+      "index": 266
+    },
+    {
+      "offset": 319,
+      "index": 320
+    },
+    {
+      "offset": 326,
+      "index": 327
+    },
+    {
+      "offset": 354,
+      "index": 358
+    },
+    {
+      "offset": 364,
+      "index": 368
+    }
+  ]
+}

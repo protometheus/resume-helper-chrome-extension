@@ -1,6 +1,7 @@
 name: Tests
 
 on:
+  workflow_dispatch:
   pull_request:
     # Default types plus ready_for_review. Draft PRs trigger these events too.
     types: [opened, synchronize, reopened, ready_for_review]
@@ -20,6 +21,7 @@ permissions:
 jobs:
   test:
     name: Node 24
+    if: github.event_name != 'workflow_dispatch'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -121,3 +123,52 @@ jobs:
             } else {
               await github.rest.issues.createComment({ owner, repo, issue_number, body });
             }
+
+  # job-board-backend is private, so the default GITHUB_TOKEN cannot read it. This job is manual
+  # (Actions > Tests > Run workflow) and needs the BACKEND_REPO_TOKEN secret: a read-only token for that repo.
+  integration:
+    name: Backend integration
+    if: github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+
+      - uses: actions/checkout@v4
+        with:
+          repository: protometheus/job-board-backend
+          token: ${{ secrets.BACKEND_REPO_TOKEN }}
+          path: backend
+
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: backend/go.mod
+
+      - name: Start the backend
+        shell: bash
+        working-directory: backend
+        env:
+          PORT: "8080"
+        run: |
+          export DATA_DIR="$RUNNER_TEMP/jobboard-data"
+          nohup go run ./cmd/jobboard > "$RUNNER_TEMP/backend.log" 2>&1 &
+          for _ in $(seq 1 60); do
+            curl -fsS http://127.0.0.1:8080/healthz && exit 0
+            sleep 2
+          done
+          cat "$RUNNER_TEMP/backend.log"
+          exit 1
+
+      - name: Install dependencies
+        run: npm ci --no-fund --no-audit
+
+      - name: Run integration tests
+        env:
+          BACKEND_URL: http://127.0.0.1:8080
+          REQUIRE_BACKEND: "1"
+        run: npm run test:integration

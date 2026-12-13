@@ -1,0 +1,34 @@
+[
+  {
+    "id": "s1",
+    "content": "Weak phrase: replace “Responsible for utilizing” with “Used”\n\nStart with a strong verb.",
+    "quotedFileContent": {
+      "mimeType": "text/plain",
+      "value": "Responsible for utilizing"
+    }
+  },
+  {
+    "id": "s2",
+    "content": "Filler words: delete “Worked on ”\n\nCut words that add nothing.",
+    "quotedFileContent": {
+      "mimeType": "text/plain",
+      "value": "Worked on "
+    }
+  },
+  {
+    "id": "s3",
+    "content": "Add skill: Kubernetes\n\nAdd this bullet after the quoted line:\n“Deployed [service] on Kubernetes, [result].”\n\nThe target role asks for Kubernetes.",
+    "quotedFileContent": {
+      "mimeType": "text/plain",
+      "value": "Go, PostgreSQL, AWS, Docker"
+    }
+  },
+  {
+    "id": "s4",
+    "content": "Add a number: “- Worked on dashboards and led a team of 4 engineers.”\n\nQuantify the result.",
+    "quotedFileContent": {
+      "mimeType": "text/plain",
+      "value": "- Worked on dashboards and led a team of 4 engineers."
+    }
+  }
+]

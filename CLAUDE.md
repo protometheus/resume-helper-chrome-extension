@@ -24,6 +24,7 @@ A Manifest V3 Chrome extension. It detects a resume open in Google Docs, asks th
 Branch from `main` (`feat/…`, `fix/…`), open a PR, wait for the Tests check, squash-merge. Commit messages and PR bodies carry the attribution lines. The change that adds backend behavior merges first; name the dependency in the PR.
 
 ## Testing defaults
+- **Keep the README current.** Any change to tests or the test architecture (layers, fixtures, goldens, scripts, CI jobs) must update the README "Testing" section in the same PR.
 - **Don't run the suite after each edit.** Run it only when the user invokes `/run-tests`, asks for a run, or the change is **large**: 3 or more files in `src/`, 150 or more changed source lines (excluding `test/` and docs), a change to `manifest.json`, `package*.json`, `.nvmrc` or `.github/workflows/`, or a move/rename of source files. Invoke `run-tests` once, after the last edit.
 - CI still runs the suite on every PR and merge.
 
